@@ -1,0 +1,26 @@
+﻿
+# Local configuration and credentials
+.env
+.env.*
+local.properties
+key.properties
+keystore.properties
+*.jks
+*.keystore
+
+# Local databases
+*.db
+*.db-*
+*.sqlite3
+*.sqlite3-*
+
+# Python and Android build files
+venv/
+.venv/
+__pycache__/
+.gradle/
+.idea/
+.kotlin/
+build/
+*.apk
+*.aab
