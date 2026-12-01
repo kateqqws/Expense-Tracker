@@ -225,49 +225,36 @@ fun ExpenseTrackerScreen(modifier: Modifier = Modifier) {
                 errorMessage = null
                 isLoading = true
 
+                val request = TransactionRequest(
+                    txType, amount, selectedCategory, commentText,
+                    java.util.UUID.randomUUID().toString()
+                )
                 scope.launch {
                     try {
-                        val request = TransactionRequest(
-                            txType = txType,
-                            amount = amount,
-                            category = selectedCategory,
-                            comment = commentText
-                        )
-
-                        val rawResponse = ApiClient.api.sendTransaction(request)
-                        val response = parseSummary(rawResponse)
-
-                        summary = response
+                        val id = withContext(Dispatchers.IO) { historyStore.enqueue(request) }
                         amountText = ""
                         commentText = ""
-
-                        val advice = response.aiAdvice
-                        val aiUnavailable =
-                            advice.contains("AI-порада тимчасово недоступна", true) ||
-                                    advice.contains("AI тимчасово недоступний", true) ||
-                                    advice.contains("Gemini повернув порожню відповідь", true)
-
-                        if (aiUnavailable) {
-                            errorMessage =
-                                "Операцію оброблено. Через відсутність AI-поради " +
-                                        "запис до історії не додано."
-                        } else {
-                            try {
-                                withContext(Dispatchers.IO) {
-                                    historyStore.add(request, response)
-                                }
-                            } catch (e: SQLiteException) {
-                                errorMessage =
-                                    "Операцію оброблено, але записати локальну історію не вдалося."
+                        try {
+                            val json = ApiClient.api.sendTransaction(request)
+                            check(json.get("request_id")?.asString == request.requestId)
+                            val result = parseSummary(json)
+                            summary = result
+                            if (json.get("ai_ready")?.asBoolean == true) {
+                                withContext(Dispatchers.IO) { historyStore.finish(id, result) }
+                            } else {
+                                withContext(Dispatchers.IO) { historyStore.markError(id) }
+                                queueNotice = "Суму враховано. Для отримання поради відкрийте запис №$id в історії та натисніть «Надіслати»."
                             }
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: SQLiteException) {
+                            throw e
+                        } catch (e: Exception) {
+                            withContext(Dispatchers.IO) { historyStore.markError(id) }
+                            errorMessage = "Результат не підтверджено. Повторіть із запису №$id в історії."
                         }
-
-                    }
-                    catch (e: IllegalArgumentException) {
-                        errorMessage =
-                            "Сервер повернув неповний результат. До історії його не додано."
-                    } catch (e: Exception) {
-                        errorMessage = "Помилка з'єднання: ${e.localizedMessage}"
+                    } catch (e: SQLiteException) {
+                        errorMessage = "Помилка локальної бази. Перевірте історію перед повтором."
                     } finally {
                         isLoading = false
                     }

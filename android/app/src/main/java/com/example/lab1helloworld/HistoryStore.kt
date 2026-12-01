@@ -68,27 +68,9 @@ class HistoryStore private constructor(context: Context) :
         }
     }
 
-    fun add(request: TransactionRequest, result: SummaryResponse) {
+    fun enqueue(request: TransactionRequest): Long {
         val values = ContentValues().apply {
-            put("created_at", System.currentTimeMillis())
-            put("tx_type", request.txType)
-            put("amount", request.amount)
-            put("category", request.category)
-            put("comment", request.comment)
-            put("income", result.totalIncome)
-            put("expense", result.totalExpense)
-            put("balance", result.monthlyBalance)
-            put("daily_limit", result.dailyLimit)
-            put("advice", result.aiAdvice)
-            put("status", "Готово")
-            put("received_at", System.currentTimeMillis())
-        }
-        writableDatabase.insertOrThrow("history", null, values)
-    }
-
-    fun enqueue(request: TransactionRequest) {
-        val values = ContentValues().apply {
-            put("request_id", java.util.UUID.randomUUID().toString())
+            put("request_id", request.requestId ?: java.util.UUID.randomUUID().toString())
             put("created_at", System.currentTimeMillis())
             put("tx_type", request.txType)
             put("amount", request.amount)
@@ -99,7 +81,7 @@ class HistoryStore private constructor(context: Context) :
             put("advice", "")
             put("status", "Очікує")
         }
-        writableDatabase.insertOrThrow("history", null, values)
+        return writableDatabase.insertOrThrow("history", null, values)
     }
 
     fun finish(id: Long, result: SummaryResponse) {
