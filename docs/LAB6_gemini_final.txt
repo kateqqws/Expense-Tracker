@@ -1,0 +1,17 @@
+Server mode (as configured by operator): gemini
+Pause between requests: 5s
+01 OK  expected=groceries actual=groceries  Купила молоко та хліб
+02 OK  expected=groceries actual=groceries  Овочі на вечерю
+03 OK  expected=groceries actual=groceries  Яйця на сніданок
+04 ERROR 503  expected=transport  Квиток на трамвай
+05 OK  expected=transport actual=transport  Оплата поїздки на таксі
+06 OK  expected=transport actual=transport  Пальне для автомобіля
+07 OK  expected=housing actual=housing  Оренда квартири за грудень
+08 OK  expected=housing actual=housing  Сплатила за електроенергію
+09 OK  expected=entertainment actual=entertainment  Квиток у кіно на вечір
+10 OK  expected=entertainment actual=entertainment  Квиток на концерт
+11 OK  expected=None actual=None  Щось оплатила
+12 OK  expected=None actual=None  Сплатила за консультацію лікаря
+13 OK  expected=None actual=None  Таксі та молоко одним платежем
+Correct categories: 9/10. Correct abstentions: 3/3. Errors: 1.
+FAIL

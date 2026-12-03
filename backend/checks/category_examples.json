@@ -1,0 +1,15 @@
+[
+  {"description":"Купила молоко та хліб", "expected":"groceries"},
+  {"description":"Овочі на вечерю", "expected":"groceries"},
+  {"description":"Яйця на сніданок", "expected":"groceries"},
+  {"description":"Квиток на трамвай", "expected":"transport"},
+  {"description":"Оплата поїздки на таксі", "expected":"transport"},
+  {"description":"Пальне для автомобіля", "expected":"transport"},
+  {"description":"Оренда квартири за грудень", "expected":"housing"},
+  {"description":"Сплатила за електроенергію", "expected":"housing"},
+  {"description":"Квиток у кіно на вечір", "expected":"entertainment"},
+  {"description":"Квиток на концерт", "expected":"entertainment"},
+  {"description":"Щось оплатила", "expected":null},
+  {"description":"Сплатила за консультацію лікаря", "expected":null},
+  {"description":"Таксі та молоко одним платежем", "expected":null}
+]

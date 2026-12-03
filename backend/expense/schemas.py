@@ -1,3 +1,4 @@
+from .category import ExpenseCategory
 from typing import Literal
 from uuid import UUID
 from pydantic import BaseModel, Field
@@ -25,3 +26,11 @@ def to_response(row):
                       monthly_balance=round(row.balance, 2), daily_limit=round(row.daily, 2),
                       ai_advice=row.advice or "Операцію збережено. AI-порада тимчасово недоступна.",
                       ai_ready=bool(row.advice), request_id=row.id)
+
+
+class CategoryIn(BaseModel):
+    description: str = Field(max_length=160)
+
+
+class CategoryOut(BaseModel):
+    category: ExpenseCategory | None

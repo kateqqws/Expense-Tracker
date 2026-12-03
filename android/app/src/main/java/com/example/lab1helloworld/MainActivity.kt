@@ -47,6 +47,9 @@ data class SummaryResponse(
 
 // --- Retrofit API ---
 interface ExpenseApi {
+    @POST("api/category/suggest")
+    suspend fun suggestCategory(@Body request: CategoryRequest): CategoryResponse
+
     @POST("api/transaction")
     suspend fun sendTransaction(@Body request: TransactionRequest): com.google.gson.JsonObject
 }
@@ -207,10 +210,20 @@ fun ExpenseTrackerScreen(modifier: Modifier = Modifier) {
         OutlinedTextField(
             value = commentText,
             onValueChange = { commentText = it },
-            label = { Text("Коментар (необов'язково)") },
+            label = { Text(if (txType == "expense") "Опис витрати (необов’язково)" else "Коментар (необов’язково)") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+
+        if (txType == "expense") {
+            key(commentText) {
+                CategorySuggestion(
+                    description = commentText,
+                    enabled = !isLoading,
+                    onApply = { selectedCategory = it }
+                )
+            }
+        }
 
         // Кнопка відправки на Backend
         Button(
